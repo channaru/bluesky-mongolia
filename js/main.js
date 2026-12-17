@@ -72,7 +72,7 @@
   document.addEventListener("click", function (e) {
     var b = e.target.closest("[data-set-lang]");
     if (!b) return;
-    try { localStorage.setItem("bst-lang", b.getAttribute("data-set-lang")); } catch (err) { /* 保存できなくても続ける */ }
+    try { localStorage.setItem("bst-lang2", b.getAttribute("data-set-lang")); } catch (err) { /* 保存できなくても続ける */ }
     applyLang(b.getAttribute("data-set-lang"));
     renderAskMenus();
     renderChannels();
