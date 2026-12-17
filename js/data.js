@@ -3,7 +3,8 @@ window.BST_REGIONS = [
   { id: "near", ja: "ウランバートル近郊", en: "Near Ulaanbaatar" },
   { id: "central", ja: "中央モンゴル", en: "Central Mongolia" },
   { id: "gobi", ja: "ゴビ砂漠", en: "The Gobi" },
-  { id: "north", ja: "北部", en: "Northern Mongolia" }
+  { id: "north", ja: "北部", en: "Northern Mongolia" },
+  { id: "free", ja: "行き先自由", en: "Anywhere" }
 ];
 
 window.BST_PLACES = {
@@ -24,7 +25,8 @@ window.BST_PLACES = {
   muren: { ja: "ムルン", en: "Mörön", xy: [173.9, 55.2] },
   tsagaannuur: { ja: "ツァガーンノール", en: "Tsagaannuur", xy: [163.0, 20.8] },
   taiga: { ja: "タイガ", en: "The taiga", xy: [158.2, 16.0] },
-  khatgal: { ja: "ハトガル（フブスグル湖）", en: "Khatgal (Lake Khövsgöl)", xy: [174.0, 39.2] }
+  khatgal: { ja: "ハトガル（フブスグル湖）", en: "Khatgal (Lake Khövsgöl)", xy: [174.0, 39.2] },
+  free: { ja: "その日に決める場所", en: "Wherever we decide that day" }
 };
 
 window.BST_HIGHLIGHTS = {
@@ -41,7 +43,9 @@ window.BST_HIGHLIGHTS = {
   hiking: { ja: "ハイキング", en: "Hiking" },
   onsen: { ja: "温泉", en: "Hot springs" },
   camp: { ja: "テント泊", en: "Camping" },
-  temple: { ja: "寺院・遺跡", en: "Monasteries & ruins" }
+  temple: { ja: "寺院・遺跡", en: "Monasteries & ruins" },
+  offroad: { ja: "オフロード", en: "Off-road" },
+  fire: { ja: "焚き火", en: "Campfires" }
 };
 
 window.BST_AREAS = [
@@ -93,6 +97,8 @@ var A_CAMP = { ja: "共用シャワー・電気", en: "Shared showers, power" };
 var FAMILY = { ja: "遊牧民のご家族のゲル", en: "A herder family's ger" };
 var A_FAMILY = { ja: "電気あり・シャワーなし", en: "Power; no shower" };
 var A_NONE = { ja: "シャワー・電気なし", en: "No shower or power" };
+var NOMAD_STAY = { ja: "テント、または遊牧民のご家族のゲル", en: "A tent, or a herder family's ger" };
+var SPAN = function (n, day) { day.span = n; return day; };
 
 var ARRIVE = function () {
   return D("ub", { ja: "ウランバートル到着", en: "Arrive in Ulaanbaatar" },
@@ -220,7 +226,7 @@ window.BST_TOURS = [
     days_: [
       ARRIVE(),
       D("elsen", { ja: "エルセン・タサルハイ", en: "To Elsen Tasarkhai" },
-        { ja: "舗装道路を西へ約280km走ります。草原の中に砂丘が続くエルセン・タサルハイに着いたら、ラクダに乗って砂丘を歩きます。時間があれば、ホグノ・ハーン山のふもとにあるウブグン寺院の跡を訪ねます。",
+        { ja: "舗装道路を西へ約280km走ります。草原の中に砂丘が続くエルセン・タサルハイに着いたら、ラクダに乗って砂丘を散策します。時間があれば、ホグノ・ハーン山のふもとにあるウブグン寺院の跡を訪ねます。",
           en: "We drive about 280 km west on a paved road to Elsen Tasarkhai, where dunes run through the grassland. Here we ride camels across the sand and, time permitting, visit the ruins of Övgön Monastery at the foot of Khögnö Khan mountain." },
         [H("08:30", "ホテルを出発", "Leave the hotel"), H("13:00", "キャンプに到着、昼食", "Arrive at camp; lunch"), H("15:00", "ラクダ乗り体験、砂丘を散策", "Camel ride and a walk on the dunes"), H("17:00", "ウブグン寺院跡（希望者）", "Övgön Monastery ruins (optional)"), H("19:30", "夕食", "Dinner")],
         { ja: "車で4時間半ほど（約280km）", en: "About 4.5 hours by car (280 km)" }, M_BLD, CAMP, A_CAMP),
@@ -580,22 +586,101 @@ window.BST_TOURS = [
         [H("09:00", "ゲルを出発", "Leave the ger"), H("11:00", "ウランバートルに到着、解散", "Arrive in Ulaanbaatar; trip ends")],
         { ja: "車で2時間ほど（約70km）", en: "About 2 hours by car (70 km)" }, M_B, null, null)
     ]
+  },
+
+  {
+    id: "nomad", sample: true, region: "free", free: true,
+    title: { ja: "ノープラン・ノマド 行き先未定の7日間", en: "No-Plan Nomad: 7 days, destination undecided" },
+    days: 7, months: [6, 7, 8, 9], season: { ja: "6〜9月", en: "Jun–Sep" },
+    level: { ja: "体力が必要", en: "Demanding" }, stays: { ja: "ホテル1泊・テントかゲル5泊", en: "1 night hotel, 5 nights tent or ger" },
+    img: "images/nomad-offroad.jpg", imgPos: "50% 60%",
+    lede: {
+      ja: "車に鍋と食料を積んで、ウランバートルを出発します。決まっているのは、出発する日と帰る日だけ。その日行きたい場所をみんなで決めて、オフロードをどんどん進みます。夜は星空の下で火を囲み、寒さに震えながら語り合います。でこぼこ道でおしりが痛くなるのも、きっと一生の思い出になります。",
+      en: "We load a cooking pot and food into the car and leave Ulaanbaatar. Only the start and end dates are fixed. Each day we decide together where we want to go and head off-road to get there. At night we sit round a fire under the stars, shivering and talking. Even the sore backside from the bumpy tracks is something you'll remember for life."
+    },
+    highlights: ["offroad", "fire", "stars", "camp", "ger"],
+    picks: { areas: [], acts: ["stars", "gerstay"] },
+    route: ["ub"],
+    ways: [
+      { name: { ja: "西へ", en: "West" }, text: { ja: "砂丘のエルセン・タサルハイ、古都カラコルム、オルホン渓谷", en: "The Elsen Tasarkhai dunes, Kharkhorin and the Orkhon Valley" }, route: ["ub", "elsen", "kharkhorin", "orkhon", "ugii", "ub"] },
+      { name: { ja: "南へ", en: "South" }, text: { ja: "岩山のバガ・ガズリン・チョロー、白い断崖ツァガーン・スヴァルガ", en: "The rocks of Baga Gazriin Chuluu and the white cliffs of Tsagaan Suvarga" }, route: ["ub", "baga", "tsagaan", "ub"] },
+      { name: { ja: "どこでもない場所へ", en: "Nowhere in particular" }, text: { ja: "走っていて気に入った草原や川のほとりに、そのままテントを張る", en: "Pitch the tents wherever we like the look of, on the steppe or by a river" } }
+    ],
+    sights: [
+      { img: "images/nomad-track.jpg", title: { ja: "その日に決める行き先", en: "Deciding the day's route in the morning" },
+        text: { ja: "朝ごはんを食べながら、その日に行きたい場所を話し合います。気に入った場所があれば、もう1泊してもかまいません。", en: "Over breakfast we talk about where we feel like going. If we like a place, we can stay another night." } },
+      { img: "images/nomad-offroad.jpg", title: { ja: "オフロードの移動", en: "Driving off-road" },
+        text: { ja: "舗装道路を離れて、草原の道をどんどん進みます。車はかなり揺れるので、おしりが痛くなります。", en: "We leave the paved road and follow tracks across the steppe. It's a very bumpy ride, and you will feel it." } },
+      { img: "images/nomad-fire.jpg", title: { ja: "焚き火を囲む夜", en: "Evenings round the fire" },
+        text: { ja: "積んできた鍋で夕食を作り、火を囲んで食べます。夏でも夜は冷え込むので、上着を着込んで、星空の下でゆっくり話します。", en: "We cook dinner in the pot we've brought and eat round the fire. Nights are cold even in summer, so we wrap up and talk under the stars." } },
+      { img: "images/nomad-camp.jpg", title: { ja: "テントかゲルでの宿泊", en: "A tent or a ger" },
+        text: { ja: "草原にテントを張って眠ります。近くに遊牧民のゲルがあれば、泊めてもらえるかアノカが聞いてみます。", en: "We sleep in tents on the steppe. If there's a herder family nearby, Anoka will ask whether they can put us up." } }
+    ],
+    forWhom: [
+      { ja: "予定を決めずに旅をしてみたい方", en: "Anyone who wants to travel without a schedule" },
+      { ja: "車の揺れや寒さ、シャワーのない日も楽しめる方", en: "People who can enjoy bumpy roads, cold nights and days without a shower" },
+      { ja: "仲間と一生の思い出を作りたい方", en: "Friends who want a trip they'll remember for life" }
+    ],
+    levelNote: { ja: "未舗装の道を長い時間走り、テントで眠る日が続きます。途中でシャワーは浴びられません。夏でも夜は10℃前後まで下がり、9月は氷点下まで冷え込む日もあります。", en: "Long hours on rough tracks and several nights in a tent, with no showers on the way. Nights drop to around 10°C even in summer, and can fall below freezing in September." },
+    notes: [
+      { ja: "行き先は自由ですが、天候や道路の状況によっては、アノカとドライバーの判断で変更することがあります。", en: "You choose where to go, but Anoka and the driver may change the route because of weather or road conditions." },
+      { ja: "国境に近い地域に入るには許可証が必要です。行ってみたい方は、ご相談の際にお知らせください。", en: "Areas near the border require a permit. If you'd like to go to one, tell us when you get in touch." },
+      { ja: "風が強い日や空気が乾いている日、火の使用が禁止されている場所では、焚き火はできません。", en: "We can't light a fire in strong wind, in very dry conditions or where fires are not allowed." },
+      { ja: "電波の届かない場所が多くあります。ご家族には、出発前に旅の日程をお伝えください。", en: "There are long stretches with no signal. Let your family know your dates before we set off." }
+    ],
+    arrange: [
+      { label: { ja: "短縮", en: "Shorter" }, text: { ja: "テントかゲルでの宿泊を3泊にすると、5日間になります。", en: "Three nights out instead of five makes a five-day trip." } },
+      { label: { ja: "延長", en: "Longer" }, text: { ja: "フブスグル湖やゴビ砂漠の奥まで車で行きたい場合は、10日間ほどあると安心です。", en: "To drive as far as Lake Khövsgöl or deep into the Gobi, allow about ten days." } },
+      { label: { ja: "宿の変更", en: "Comfort" }, text: { ja: "途中の1泊をツーリストキャンプにすると、シャワーを浴びられます。", en: "Make one night a tourist ger camp and you can have a shower." } }
+    ],
+    pack: [
+      { ja: "寝袋（お持ちでない場合はご相談ください）", en: "A sleeping bag (ask us if you don't have one)" },
+      { ja: "防寒着（ダウンやフリース）、手袋、ニット帽", en: "Warm layers (down or fleece), gloves and a woolly hat" },
+      { ja: "車で使うクッション", en: "A cushion for the car" },
+      { ja: "酔い止め", en: "Motion-sickness medicine" },
+      { ja: "ヘッドライト、モバイルバッテリー", en: "A head torch and a power bank" },
+      { ja: "ウェットティッシュ", en: "Wet wipes" }
+    ],
+    price: null,
+    daysLead: { ja: "決まっているのは、出発する日と帰る日だけです。3日目から6日目は、1日の過ごし方の一例を載せています。", en: "Only the start and end dates are fixed. For days 3 to 6, this is an example of how a day might go." },
+    days_: [
+      D("ub", { ja: "ウランバートル到着と買い出し", en: "Arrive in Ulaanbaatar and stock up" },
+        { ja: "ウランバートルで合流し、市内のホテルへ向かいます。夕方、市場やスーパーで1週間分の食料と水を買い込みます。到着が遅い場合は、買い出しを2日目の朝にします。",
+          en: "We meet in Ulaanbaatar and check in to your hotel. In the late afternoon we buy a week's food and water at a market or supermarket. If you arrive late, we do the shopping on the morning of day 2." },
+        [H("", "ウランバートルに到着、ホテルにチェックイン", "Arrive in Ulaanbaatar and check in"), H("16:00", "食料と水の買い出し", "Shopping for food and water"), H("19:00", "夕食、持ち物の確認", "Dinner and a kit check")],
+        null, M_D, UB_HOTEL, A_HOTEL),
+      D("free", { ja: "ウランバートル出発", en: "Leaving Ulaanbaatar" },
+        { ja: "車に鍋、食料、テントを積んで出発します。どの方角へ向かうかは、この日の朝に決めます。舗装道路を離れたら、そこから先はオフロードです。",
+          en: "We load the pot, food and tents and set off. Which direction we take is decided that morning. Once we leave the paved road, it's tracks from there on." },
+        [H("08:30", "行き先を決めて、荷物を積み込む", "Choose a direction and load the car"), H("10:00", "ウランバートルを出発", "Leave Ulaanbaatar"), H("13:00", "途中で昼食", "Lunch on the way"), H("17:00", "泊まる場所を決めて、テントを設営", "Pick a spot and pitch the tents"), H("19:00", "鍋で夕食、焚き火", "Dinner from the pot, by the fire")],
+        { ja: "行き先による（1日4〜8時間ほど）", en: "Depends where we go (about 4–8 hours a day)" }, M_BLD, NOMAD_STAY, A_NONE),
+      SPAN(4, D("free", { ja: "行き先未定", en: "Destination undecided" },
+        { ja: "毎朝、その日に行きたい場所をみんなで決めて出発します。湖を見つけたら寄り道をして、気に入った場所にテントを張ります。遊牧民のゲルにお邪魔する日もあります。6日目は、翌日の午後までにウランバートルへ戻れる場所に泊まります。",
+          en: "Every morning we decide together where to go, then set off. If we spot a lake we stop, and we pitch the tents wherever we like. Some days we may visit a herder family in their ger. On day 6 we stay somewhere within reach of Ulaanbaatar for the next afternoon." },
+        [H("08:00", "朝食、その日の行き先を相談", "Breakfast; decide where to go"), H("09:30", "出発、オフロードを走る", "Set off along the tracks"), H("13:00", "草原で昼食", "Lunch on the steppe"), H("17:00", "泊まる場所を決めて、テントを設営", "Pick a spot and pitch the tents"), H("19:00", "鍋で夕食", "Dinner from the pot"), H("21:00", "焚き火を囲んで、星空の下で話す", "Round the fire, talking under the stars")],
+        { ja: "行き先による（1日4〜8時間ほど）", en: "Depends where we go (about 4–8 hours a day)" }, M_BLD, NOMAD_STAY, A_NONE)),
+      D("ub", { ja: "ウランバートルで解散", en: "Back to Ulaanbaatar" },
+        { ja: "朝、テントを片づけてウランバートルへ向かい、午後に着いて解散です。道路の状況で到着が遅れることがあるため、帰りの便は翌日以降をおすすめします。",
+          en: "We pack up the tents and drive back to Ulaanbaatar, where the trip ends in the afternoon. Road conditions can delay us, so please book your flight home for the next day or later." },
+        [H("08:00", "朝食、テントの片づけ", "Breakfast; pack up the tents"), H("09:30", "ウランバートルへ出発", "Set off for Ulaanbaatar"), H("12:30", "途中で昼食", "Lunch on the way"), H("16:00", "ウランバートルに到着、解散", "Arrive in Ulaanbaatar; trip ends")],
+        { ja: "行き先による", en: "Depends where we are" }, M_BL, null, null)
+    ]
   }
 ];
 
 window.BST_SEASONS = [
   { id: "winter", months: [2, 3], label: { ja: "2〜3月", en: "Feb–Mar" }, name: { ja: "冬", en: "Winter" },
     temp: { ja: "−25〜0℃", en: "−25 to 0°C" },
-    text: { ja: "一面の雪景色と、凍った湖。3月上旬には、フブスグル湖の上で氷祭りが開かれます。", en: "Snow everywhere and frozen lakes. In early March an ice festival is held on frozen Lake Khövsgöl." } },
+    text: { ja: "一面の雪景色と、凍った湖。3月上旬には、フブスグル湖の上で氷祭りが開かれます。氷上でのアクティビティがおすすめです。北の地域でより冬らしさを感じることができます。", en: "Snow everywhere and frozen lakes. In early March an ice festival is held on frozen Lake Khövsgöl, and activities on the ice are well worth trying. The north is where winter feels most like winter." } },
   { id: "spring", months: [4, 5], label: { ja: "4〜5月", en: "Apr–May" }, name: { ja: "春", en: "Spring" },
     temp: { ja: "−5〜18℃", en: "−5 to 18°C" },
-    text: { ja: "雪がとけ、家畜の子どもが生まれる季節です。風が強く、砂ぼこりの立つ日もあります。", en: "The snow melts and the young animals are born. Expect wind and the occasional dusty day." } },
+    text: { ja: "雪がとけ、家畜の子どもが生まれる季節です。まだ肌寒いですが、観光シーズンより少し早いため、お安くツアーに参加していただけると思います。", en: "The snow melts and the young animals are born. It's still chilly, but as it's just before the main season, trips are likely to cost less." } },
   { id: "summer", months: [6, 7, 8], label: { ja: "6〜8月", en: "Jun–Aug" }, name: { ja: "夏", en: "Summer" },
     temp: { ja: "10〜25℃", en: "10 to 25°C" },
-    text: { ja: "草原がいちばん緑になる、旅のベストシーズンです。7月11〜13日には、国をあげての祭典ナーダムが開かれます。", en: "The steppe at its greenest and the best time to travel. Naadam, the national festival, runs from 11 to 13 July." } },
+    text: { ja: "草原の緑がいちばん濃くなる、旅のベストシーズンです。7月11〜13日には、国をあげての祭典ナーダムが開かれます。", en: "The steppe at its greenest and the best time to travel. Naadam, the national festival, runs from 11 to 13 July." } },
   { id: "autumn", months: [9, 10], label: { ja: "9〜10月", en: "Sep–Oct" }, name: { ja: "秋", en: "Autumn" },
     temp: { ja: "−7〜17℃", en: "−7 to 17°C" },
-    text: { ja: "カラマツが黄金色に色づき、旅行者が減って静かになります。10月に入ると、朝晩は氷点下まで冷え込みます。", en: "The larches turn gold and the visitors thin out. By October, mornings and evenings are below freezing." } }
+    text: { ja: "カラマツが黄金色に色づき、旅行者が減って静かになります。10月に入ると、朝晩は氷点下まで冷え込みます。冬へと備える人々の暮らしが垣間見えます。", en: "The larches turn gold and the visitors thin out. By October, mornings and evenings are below freezing, and you'll see people getting ready for winter." } }
 ];
 
 window.BST_FAQ = {
@@ -622,8 +707,8 @@ window.BST_FAQ = {
            en: "No. Asking and getting a quote are free. Please decide once you've seen the plan and the price." } },
     { c: "plan",
       q: { ja: "何名から申し込めますか？", en: "How many people do we need?" },
-      a: { ja: "3名から40名までご案内しています。1〜2名の場合は、ほかの参加者と一緒に行ける日程がないか確認しますので、ご相談ください。",
-           en: "We take groups of 3 to 40. If there are one or two of you, ask us and we'll check whether you can join other travellers." } },
+      a: { ja: "1名から40名までご案内しています。",
+           en: "We take anyone from solo travellers to groups of 40." } },
     { c: "plan",
       q: { ja: "料金はどのくらいですか？", en: "How much does a trip cost?" },
       a: { ja: "行き先・日数・人数・時期によって変わるため、ご希望をうかがったうえでお見積もりします。人数が多いほど、お一人あたりの料金は下がります。",
@@ -658,11 +743,11 @@ window.BST_FAQ = {
            en: "Every trip starts and ends in Ulaanbaatar. If you'd like airport transfers, please ask." } },
     { c: "trip",
       q: { ja: "英語が話せなくても参加できますか？", en: "What language is the trip in?" },
-      a: { ja: "現地ではアノカが英語でご案内します。日本語通訳の同行をご希望の場合は、ご相談ください。ご出発前のご相談は、日本語でお受けします。",
-           en: "Anoka guides in English. A Japanese interpreter can be arranged on request, and we answer questions in English or Japanese before you travel." } },
+      a: { ja: "現地ではアノカが英語でご案内します。日本語通訳の同行をご希望の場合は、ご相談ください。ご出発前のご相談は、日本語でお受けします。現地滞在中も日本人スタッフへの相談が可能です。",
+           en: "Anoka guides in English. A Japanese interpreter can be arranged on request, and we answer questions in English or Japanese before you travel. You can also contact our Japanese staff during the trip." } },
     { c: "trip",
       q: { ja: "車での移動時間はどのくらいですか？", en: "How long are the drives?" },
-      a: { ja: "モンゴルは見どころどうしが離れているため、行き先によっては1日に5〜8時間ほど車で移動します。モデルプランのページに、日ごとの移動時間の目安を載せています。",
+      a: { ja: "モンゴルは見どころが離れているため、行き先によっては1日に5〜8時間ほど車で移動します。モデルプランのページに、日ごとの移動時間の目安を載せています。",
            en: "Places in Mongolia are far apart, so some days involve 5–8 hours on the road. Each sample itinerary shows the driving time day by day." } },
     { c: "trip",
       q: { ja: "どのようなところに泊まりますか？", en: "Where will we stay?" },
@@ -686,16 +771,16 @@ window.BST_FAQ = {
            en: "Your passport, some cash and a card, layers (even summer mornings and evenings are cold), sunscreen, any medicines you need and a power bank. Each sample itinerary lists what to bring for that trip." } },
     { c: "safety",
       q: { ja: "体力に自信がなくても参加できますか？", en: "How fit do I need to be?" },
-      a: { ja: "はい。モデルプランごとに体力の目安を載せていますので、参考になさってください。移動時間を短くしたり、歩く距離を減らしたりもできます。",
-           en: "Each sample itinerary gives an idea of how demanding it is. We can shorten the drives or the walks to suit you." } },
+      a: { ja: "はい。モデルプランごとに体力の目安を載せていますので、参考にしてください。また現地に到着後、体力と相談してプランを変更することも可能です（追加料金がかかる場合がございます）。",
+           en: "Each sample itinerary gives an idea of how demanding it is. Once you arrive, the plan can also be changed to suit how you feel (there may be an extra charge)." } },
     { c: "safety",
       q: { ja: "海外旅行保険は必要ですか？", en: "Do I need travel insurance?" },
       a: { ja: "必ずご加入ください。病気やけがの治療と、緊急時の搬送が補償される保険をおすすめします。",
            en: "Yes, it's required. Choose a policy that covers medical treatment and emergency evacuation." } },
     { c: "safety",
       q: { ja: "旅行中に体調が悪くなった場合はどうなりますか？", en: "What if someone falls ill on the trip?" },
-      a: { ja: "アノカが、最寄りの病院や診療所までの移動を手配します。",
-           en: "Anoka will arrange transport to the nearest hospital or clinic." } },
+      a: { ja: "アノカが、最寄りの病院や診療所までの移動を手配し、モンゴル語での対応を行います（海外旅行保険に加入することを推奨しています）。",
+           en: "Anoka will arrange transport to the nearest hospital or clinic and speak Mongolian with the staff for you. We recommend having travel insurance." } },
     { c: "volunteer",
       q: { ja: "どのようなボランティアができますか？", en: "What kind of volunteering is it?" },
       a: { ja: "アノカが運営するモンゴルのNGOで、子どもや若者への環境教育、植林などの活動に参加できます。内容と日数は、時期やご希望に合わせてご相談のうえ決めます。",
@@ -741,7 +826,11 @@ window.BST_CREDITS = [
   { file: "images/horse-lake.jpg", title: "Trekking around Naiman Nuur Lakes (28193767049).jpg", author: "Sergio Tittarini from Shanghai, China", license: "CC BY 2.0", license_url: "https://creativecommons.org/licenses/by/2.0", source: "https://commons.wikimedia.org/wiki/File:Trekking_around_Naiman_Nuur_Lakes_(28193767049).jpg" },
   { file: "images/horse-pack.jpg", title: "Trekking around Naiman Nuur Lakes (25102988837).jpg", author: "Sergio Tittarini from Shanghai, China", license: "CC BY 2.0", license_url: "https://creativecommons.org/licenses/by/2.0", source: "https://commons.wikimedia.org/wiki/File:Trekking_around_Naiman_Nuur_Lakes_(25102988837).jpg" },
   { file: "images/north-deerstone.jpg", title: "Deer stones at Uushgiin Uvur 02.jpg", author: "Bernard Gagnon", license: "CC0", license_url: "http://creativecommons.org/publicdomain/zero/1.0/deed.en", source: "https://commons.wikimedia.org/wiki/File:Deer_stones_at_Uushgiin_Uvur_02.jpg" },
-  { file: "images/ub-gandan.jpg", title: "Gandantegchinlen Monastery - Gandan - Ulan Bator Ulaanbaatar Mongolia (6248606921).jpg", author: "David Berkowitz from New York, NY, USA", license: "CC BY 2.0", license_url: "https://creativecommons.org/licenses/by/2.0", source: "https://commons.wikimedia.org/wiki/File:Gandantegchinlen_Monastery_-_Gandan_-_Ulan_Bator_Ulaanbaatar_Mongolia_(6248606921).jpg" }
+  { file: "images/ub-gandan.jpg", title: "Gandantegchinlen Monastery - Gandan - Ulan Bator Ulaanbaatar Mongolia (6248606921).jpg", author: "David Berkowitz from New York, NY, USA", license: "CC BY 2.0", license_url: "https://creativecommons.org/licenses/by/2.0", source: "https://commons.wikimedia.org/wiki/File:Gandantegchinlen_Monastery_-_Gandan_-_Ulan_Bator_Ulaanbaatar_Mongolia_(6248606921).jpg" },
+  { file: "images/nomad-offroad.jpg", title: "Transmongolie-559 (27644256762).jpg", author: "Vaiz Ha", license: "CC BY 2.0", license_url: "https://creativecommons.org/licenses/by/2.0", source: "https://commons.wikimedia.org/wiki/File:Transmongolie-559_(27644256762).jpg" },
+  { file: "images/nomad-track.jpg", title: "transmongolie-510", author: "Vaiz Ha", license: "CC BY 2.0", license_url: "https://creativecommons.org/licenses/by/2.0", source: "https://www.flickr.com/photos/93708644@N05/27133897033" },
+  { file: "images/nomad-fire.jpg", title: "mongolia08-240", author: "jnissa", license: "CC BY 2.0", license_url: "https://creativecommons.org/licenses/by/2.0", source: "https://www.flickr.com/photos/86507374@N00/2701217589" },
+  { file: "images/nomad-camp.jpg", title: "UAZ-469 in Mongolia 3.jpg", author: "Steven Burt from Portland, USA", license: "CC BY-SA 2.0", license_url: "https://creativecommons.org/licenses/by-sa/2.0", source: "https://commons.wikimedia.org/wiki/File:UAZ-469_in_Mongolia_3.jpg" }
 ];
 
 window.BST_REVIEWS = [];

@@ -74,20 +74,28 @@
     if (!b) return;
     try { localStorage.setItem("bst-lang", b.getAttribute("data-set-lang")); } catch (err) { /* 保存できなくても続ける */ }
     applyLang(b.getAttribute("data-set-lang"));
+    renderAskMenus();
+    renderChannels();
   });
 
+  function mailHref(subject, body) {
+    return "mailto:" + C.contactEmail + "?subject=" + encodeURIComponent(subject) + (body ? "&body=" + encodeURIComponent(body.replace(/\n/g, "\r\n")) : "");
+  }
   function channelList() {
     var ch = C.channels || {};
+    var mail = C.contactEmail ? [{ id: "mail", name: bi({ ja: "メール", en: "Email" }), href: mailHref(lang() === "ja" ? "モンゴル旅行の相談" : "Trip to Mongolia"), note: { ja: "日本語・英語でご相談", en: "In Japanese or English" } }] : [];
     return [
-      { id: "line", name: "LINE", href: ch.line || "", note: { ja: "日本語でご相談", en: "In Japanese" } },
+      { id: "line", name: "LINE", href: ch.line || "", note: { ja: "日本語でご相談", en: "In Japanese" } }
+    ].concat(mail, [
       { id: "whatsapp", name: "WhatsApp", href: ch.whatsapp ? "https://wa.me/" + String(ch.whatsapp).replace(/\D/g, "") : "", note: { ja: "英語でご相談", en: "In English" } },
       { id: "facebook", name: "Facebook", href: ch.facebook || "", note: { ja: "Messengerでご相談", en: "Via Messenger" } }
-    ];
+    ]);
   }
+  function linkAttrs(href) { return 'href="' + esc(href) + '"' + (/^mailto:/.test(href) ? "" : ' target="_blank" rel="noopener"'); }
   function renderAskMenus() {
     var html = channelList().map(function (c) {
       return c.href
-        ? '<li><a href="' + esc(c.href) + '" target="_blank" rel="noopener"><span class="ask-name">' + c.name + '</span><span class="ask-note">' + bi(c.note) + "</span></a></li>"
+        ? '<li><a ' + linkAttrs(c.href) + '><span class="ask-name">' + c.name + '</span><span class="ask-note">' + bi(c.note) + "</span></a></li>"
         : '<li class="is-soon"><span class="ask-name">' + c.name + '</span><span class="ask-note">' + bi(SOON) + "</span></li>";
     }).join("") + '<li class="ask-form"><a href="' + planUrl() + '">' + bi({ ja: "フォームで相談する", en: "Use the form" }) + "</a></li>";
     document.querySelectorAll('[data-render="ask-menu"]').forEach(function (ul) { ul.innerHTML = html; });
@@ -121,12 +129,13 @@
     });
   }
   function renderChannels() {
+    document.querySelectorAll("[data-mail-text]").forEach(function (el) { el.hidden = !C.contactEmail; });
     var live = channelList().filter(function (c) { return c.href; });
     document.querySelectorAll("[data-channels]").forEach(function (box) {
       var ul = box.querySelector("ul");
       box.hidden = !live.length;
       if (ul) ul.innerHTML = live.map(function (c) {
-        return '<li><a href="' + esc(c.href) + '" target="_blank" rel="noopener">' + c.name + '</a> <span class="channel-note">' + bi(c.note) + "</span></li>";
+        return '<li><a ' + linkAttrs(c.href) + ">" + c.name + '</a> <span class="channel-note">' + bi(c.note) + "</span></li>";
       }).join("");
     });
     var ch = C.channels || {}, sns = [];
@@ -219,13 +228,20 @@
     route.forEach(function (id) { if (id !== "ub" && out.indexOf(id) < 0) out.push(id); });
     return out;
   }
+  function numberedDays(t) {
+    var n = 0;
+    return t.days_.map(function (d) { var from = n + 1; n += d.span || 1; return { day: d, from: from, to: n }; });
+  }
   function nightsOf(t) {
     var res = [];
-    t.days_.forEach(function (d, i) {
+    numberedDays(t).forEach(function (x) {
+      var d = x.day;
       if (!d.stay) return;
-      var p = d.sleep || d.place, last = res[res.length - 1];
-      if (last && last.place === p && last.stay.ja === d.stay.ja && last.nights[last.nights.length - 1] === i) last.nights.push(i + 1);
-      else res.push({ place: p, nights: [i + 1], stay: d.stay, amen: d.amen });
+      for (var n = x.from; n <= x.to; n++) {
+        var p = d.sleep || d.place, last = res[res.length - 1];
+        if (last && last.place === p && last.stay.ja === d.stay.ja && last.nights[last.nights.length - 1] === n - 1) last.nights.push(n);
+        else res.push({ place: p, nights: [n], stay: d.stay, amen: d.amen });
+      }
     });
     return res;
   }
@@ -237,10 +253,15 @@
   }
   function stopsOf(t) {
     var seen = {}, out = [];
-    nightsOf(t).forEach(function (n) { if (n.place !== "ub" && !seen[n.place]) { seen[n.place] = true; out.push(n.place); } });
+    nightsOf(t).forEach(function (n) { if (n.place !== "ub" && n.place !== "free" && !seen[n.place]) { seen[n.place] = true; out.push(n.place); } });
     return out;
   }
   function routeMap(t) {
+    if (t.free) {
+      return mapSvg((t.ways || []).filter(function (w) { return w.route; }).map(function (w) {
+        return '<path class="mm-route mm-maybe" d="' + pathOf(w.route) + '"/>' + uniqueStops(w.route).map(function (id) { var p = xy(id); return '<circle class="mm-off" cx="' + p[0] + '" cy="' + p[1] + '" r="3"/>'; }).join("");
+      }).join(""));
+    }
     var s = '<path class="mm-route" d="' + pathOf(t.route) + '"/>';
     uniqueStops(t.route).forEach(function (id) { var p = xy(id); s += '<circle class="mm-off" cx="' + p[0] + '" cy="' + p[1] + '" r="3"/>'; });
     stopsOf(t).forEach(function (id, i) {
@@ -391,7 +412,7 @@
   }
   function planCard(t) {
     var url = "tour.html?id=" + encodeURIComponent(t.id), p = priceBi(minPrice(t), true);
-    return '<article class="plan-card">' +
+    return '<article class="plan-card' + (t.free ? " is-wide" : "") + '">' +
       '<a class="plan-card-media" href="' + url + '" tabindex="-1" aria-hidden="true">' +
       '<span class="plan-card-map">' + routeMap(t) + "</span>" +
       (t.img ? '<img src="' + t.img + '" alt="" loading="lazy"' + (t.imgPos ? ' style="object-position:' + t.imgPos + '"' : "") + ' onerror="this.remove()">' : "") +
@@ -479,8 +500,8 @@
       var b = e.target.closest("[data-open-credits]");
       if (!b) return;
       openModal('<h2 class="display modal-title" id="modal-title">' + bi({ ja: "写真のクレジット", en: "Photo credits" }) + "</h2>" +
-        "<p>" + bi({ ja: "下の写真は、Wikimedia Commons で公開されているものを、各ライセンスに従って使用しています（サイズの変更・切り抜きをしています）。そのほかの写真は、Blue Sky Travel が撮影したものです。",
-          en: "The photos below are from Wikimedia Commons and are used under their licences (resized and cropped). All other photos are our own." }) + "</p>" +
+        "<p>" + bi({ ja: "下の写真は、Wikimedia Commons と Flickr で公開されているものを、各ライセンスに従って使用しています（サイズの変更・切り抜き・一部のぼかしをしています）。そのほかの写真は、Blue Sky Travel が撮影したものです。",
+          en: "The photos below are from Wikimedia Commons and Flickr and are used under their licences (resized, cropped and in places blurred). All other photos are our own." }) + "</p>" +
         '<ul class="credits">' + CR.map(function (c) {
           return '<li><a href="' + esc(c.source) + '" target="_blank" rel="noopener">' + esc(c.title) + "</a><br>" + esc(c.author || "") + " ／ " +
             (c.license_url ? '<a href="' + esc(c.license_url) + '" target="_blank" rel="noopener">' + esc(c.license) + "</a>" : esc(c.license)) + "</li>";
@@ -681,9 +702,12 @@
     var ja = lang() === "ja", ch = C.channels || {}, text = requestText(rows), enc = encodeURIComponent(text);
     var mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
     var ig = /instagram\.com\/([^\/?#]+)/.exec(ch.instagram || "");
+    var mail = C.contactEmail ? mailHref(ja ? "モンゴル旅行の相談" : "Trip to Mongolia", text) : "";
+    var mailNote = ja ? "「メールで送る」を押すと、上の内容が入ったメールの作成画面が開きます。開かないときは、" + C.contactEmail + " あてに、コピーした内容をお送りください。"
+      : "\"Send by email\" opens a new email with these details filled in. If nothing opens, paste the copied details into an email to " + C.contactEmail + ".";
     var out = { text: text, main: "", note: "", copyLabel: ja ? "内容をコピー" : "Copy the details", copied: ja ? "コピーしました" : "Copied" };
-    function link(href, label, copyFirst) {
-      return '<a class="btn btn-door" href="' + esc(href) + '" target="_blank" rel="noopener"' + (copyFirst ? " data-copy" : "") + ">" + label + "</a>";
+    function link(href, label, copyFirst, cls) {
+      return '<a class="btn ' + (cls || "btn-door") + '" ' + linkAttrs(href) + (copyFirst ? " data-copy" : "") + ">" + label + "</a>";
     }
     if (ja && ch.line) {
       var deep = mobile && ch.lineId ? "https://line.me/R/oaMessage/" + encodeURIComponent(ch.lineId) + "/?" + enc : "";
@@ -693,10 +717,18 @@
     } else if (ch.whatsapp) {
       out.main = link("https://wa.me/" + String(ch.whatsapp).replace(/\D/g, "") + "?text=" + enc, ja ? "WhatsAppで送る" : "Send on WhatsApp", false);
       out.note = ja ? "WhatsAppが、上の内容が入力された状態で開きます。そのまま送信してください。" : "WhatsApp opens with these details filled in. Just press send.";
+    } else if (mail) {
+      out.main = link(mail, ja ? "メールで送る" : "Send by email", true);
+      out.note = mailNote;
+      mail = "";
     } else if (ig) {
       out.main = link("https://ig.me/m/" + ig[1], ja ? "InstagramのDMで送る" : "Send by Instagram DM", true);
       out.note = ja ? "ボタンを押すと、上の内容がコピーされ、Instagramが開きます。メッセージに貼り付けてお送りください。"
         : "The button copies these details and opens Instagram. Paste them into a message to us.";
+    }
+    if (mail) {
+      out.main += link(mail, ja ? "メールで送る" : "Send by email", true, "btn-line");
+      out.note += (ja ? "" : " ") + mailNote;
     }
     out.copy = '<button type="button" class="btn-text" data-copy>' + out.copyLabel + "</button>";
     return out;
@@ -805,13 +837,13 @@
 
     var days = '<section class="section band-white" id="itinerary"><div class="wrap">' +
       '<div class="head-split">' + h2({ ja: "日程表", en: "Itinerary" }) +
-      '<p class="lead">' + bi({ ja: t.days + "日間で回る場合の一例です。日数を増やしたり、訪れる順番を変えたりできます。", en: "One way to do it in " + t.days + " days. You can add days or change the order." }) + "</p></div>" +
-      '<ol class="days">' + t.days_.map(function (d, i) {
-        var foot = [];
+      '<p class="lead">' + bi(t.daysLead || { ja: t.days + "日間で回る場合の一例です。日数を増やしたり、訪れる順番を変えたりできます。", en: "One way to do it in " + t.days + " days. You can add days or change the order." }) + "</p></div>" +
+      '<ol class="days">' + numberedDays(t).map(function (x) {
+        var d = x.day, foot = [], many = x.to > x.from;
         if (d.drive) foot.push("<div><dt>" + bi({ ja: "移動", en: "Travel" }) + "</dt><dd>" + bi(d.drive) + "</dd></div>");
         if (d.meals) foot.push("<div><dt>" + bi({ ja: "食事", en: "Meals" }) + "</dt><dd>" + bi(d.meals) + "</dd></div>");
         if (d.stay) foot.push("<div><dt>" + bi({ ja: "宿泊", en: "Stay" }) + "</dt><dd>" + bi(d.stay) + (d.amen ? '<span class="day-amen">（' + bi(d.amen) + "）</span>" : "") + "</dd></div>");
-        return '<li class="day" id="day-' + (i + 1) + '"><div class="day-head"><span class="day-no">' + bi({ ja: (i + 1) + "日目", en: "Day " + (i + 1) }) + "</span>" +
+        return '<li class="day" id="day-' + x.from + '"><div class="day-head"><span class="day-no">' + bi(many ? { ja: x.from + "〜" + x.to + "日目", en: "Days " + x.from + "–" + x.to } : { ja: x.from + "日目", en: "Day " + x.from }) + "</span>" +
           '<h3 class="day-title">' + bi(d.title) + "</h3></div>" +
           (d.text ? '<p class="day-text">' + bi(d.text) + "</p>" : "") +
           '<ol class="day-items">' + d.items.map(function (it) { return '<li><span class="day-time">' + esc(it[0]) + "</span><span>" + bi({ ja: esc(it[1]), en: esc(it[2]) }) + "</span></li>"; }).join("") + "</ol>" +
@@ -826,11 +858,12 @@
     var route = '<section class="section band-silk" id="route"><div class="wrap">' +
       '<div class="head-split">' + h2({ ja: "地図と宿泊", en: "Map and stays" }) + "</div>" +
       '<div class="route-grid"><figure class="route-map">' + routeMap(t) + '<figcaption><span class="ub-key">' + bi({ ja: "ウランバートル（集合・解散）", en: "Ulaanbaatar (start and end)" }) + "</span></figcaption></figure>" +
-      '<div><p class="route-text">' + routeText(t.route) + "</p>" +
+      '<div><p class="route-text">' + (t.free ? bi({ ja: "行き先は決まっていません。地図の点線は、行き先の例です。", en: "There is no fixed route. The dotted lines on the map are examples." }) : routeText(t.route)) + "</p>" +
+      (t.free ? '<dl class="ways">' + (t.ways || []).map(function (w) { return "<div><dt>" + bi(w.name) + "</dt><dd>" + bi(w.text) + "</dd></div>"; }).join("") + "</dl></div></div>" :
       '<ol class="stops">' + stops.map(function (id, i) {
         var ns = []; nights.forEach(function (n) { if (n.place === id) ns = ns.concat(n.nights); });
         return '<li><span class="stop-no">' + (i + 1) + '</span><span class="stop-name">' + bi(placeName(id)) + '</span><span class="stop-nights">' + bi({ ja: ns.length + "泊", en: ns.length + (ns.length === 1 ? " night" : " nights") }) + "</span></li>";
-      }).join("") + "</ol></div></div>" +
+      }).join("") + "</ol></div></div>") +
       '<div class="table-wrap"><table class="stay-table"><caption>' + bi({ ja: "宿泊先の一覧", en: "Where you stay" }) + "</caption><thead><tr>" +
       "<th scope=\"col\">" + bi({ ja: "泊", en: "Night" }) + "</th><th scope=\"col\">" + bi({ ja: "場所", en: "Place" }) + "</th><th scope=\"col\">" + bi({ ja: "宿泊先", en: "Stay" }) + "</th><th scope=\"col\">" + bi({ ja: "設備", en: "Facilities" }) + "</th></tr></thead><tbody>" +
       nights.map(function (n) {
