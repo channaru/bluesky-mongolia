@@ -27,7 +27,7 @@ window.BST_CONFIG = {
   heroInterval: 5,
 
   channels: {
-    line: "https://lin.ee/WZcVuY9",
+    line: "https://line.me/R/ti/p/%40012ezibz",
     lineId: "@012ezibz",
     whatsapp: "",
     facebook: "https://www.facebook.com/profile.php?id=61596800537711",

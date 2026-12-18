@@ -589,6 +589,17 @@ html[lang="ja"] .modal-title { font-size: clamp(1.3rem, 3.2vw, 1.7rem); }
 .toast { position: fixed; left: 50%; bottom: 96px; z-index: 300; transform: translate(-50%, 20px); opacity: 0; background: var(--ink); color: #fff; padding: .7rem 1.1rem; border-radius: 4px; font-weight: 700; transition: opacity .2s, transform .2s; pointer-events: none; width: max-content; max-width: calc(100% - 2rem); text-align: center; }
 .toast.is-on { opacity: 1; transform: translate(-50%, 0); }
 
+.line-page { max-width: 44rem; display: grid; gap: 1.4rem; }
+.line-page p { margin: 0; }
+.line-btn { font-size: 1.15rem; padding: 1.05rem 1.8rem; min-width: min(100%, 20rem); }
+.line-h2 { font-size: 1.35rem; margin-top: 1.6rem; padding-top: 1.6rem; border-top: 1px solid var(--line); }
+.line-steps { margin: 0; padding-left: 1.4rem; display: grid; gap: 1.2rem; }
+.line-steps li { padding-left: .2rem; }
+.line-steps li > p + p { margin-top: .6rem; }
+.line-id { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1.2rem; }
+.line-id > span:first-child { font-weight: 700; font-size: 1.25rem; letter-spacing: .02em; user-select: all; }
+.line-dm a { color: var(--tenger); font-weight: 700; }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .carousel-track { scroll-behavior: auto; }

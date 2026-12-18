@@ -85,13 +85,15 @@
     var ch = C.channels || {};
     var mail = C.contactEmail ? [{ id: "mail", name: bi({ ja: "メール", en: "Email" }), href: mailHref(lang() === "ja" ? "モンゴル旅行の相談" : "Trip to Mongolia"), note: { ja: "日本語・英語でご相談", en: "In Japanese or English" } }] : [];
     return [
-      { id: "line", name: "LINE", href: ch.line || "", note: { ja: "日本語でご相談", en: "In Japanese" } }
+      { id: "line", name: "LINE", href: lineHref(), note: { ja: "日本語でご相談", en: "In Japanese" } }
     ].concat(mail, [
       { id: "whatsapp", name: "WhatsApp", href: ch.whatsapp ? "https://wa.me/" + String(ch.whatsapp).replace(/\D/g, "") : "", note: { ja: "英語でご相談", en: "In English" } },
       { id: "facebook", name: "Facebook", href: ch.facebook || "", note: { ja: "Messengerでご相談", en: "Via Messenger" } }
     ]);
   }
-  function linkAttrs(href) { return 'href="' + esc(href) + '"' + (/^mailto:/.test(href) ? "" : ' target="_blank" rel="noopener"'); }
+  function linkAttrs(href) { return 'href="' + esc(href) + '"' + (/^https?:/.test(href) ? ' target="_blank" rel="noopener"' : ""); }
+  var IN_APP = /Instagram|FBAN|FBAV|FB_IAB|Barcelona|musical_ly|TikTok|Twitter/i.test(navigator.userAgent);
+  function lineHref() { var u = (C.channels || {}).line || ""; return u && IN_APP ? "line.html" : u; }
   function renderAskMenus() {
     var html = channelList().map(function (c) {
       return c.href
@@ -141,10 +143,10 @@
     var ch = C.channels || {}, sns = [];
     if (ch.instagram) sns.push(["Instagram", ch.instagram]);
     if (ch.facebook) sns.push(["Facebook", ch.facebook]);
-    if (ch.line) sns.push(["LINE", ch.line]);
+    if (ch.line) sns.push(["LINE", lineHref()]);
     document.querySelectorAll('[data-render="sns"]').forEach(function (ul) {
       ul.hidden = !sns.length;
-      ul.innerHTML = sns.map(function (s) { return '<li><a href="' + esc(s[1]) + '" target="_blank" rel="noopener">' + s[0] + "</a></li>"; }).join("");
+      ul.innerHTML = sns.map(function (s) { return "<li><a " + linkAttrs(s[1]) + ">" + s[0] + "</a></li>"; }).join("");
     });
   }
 
@@ -940,7 +942,33 @@
     return '<svg class="ger" viewBox="0 0 48 30" aria-hidden="true" focusable="false"><path d="M3 13 24 4l21 9z" fill="#fff"/><rect x="5.5" y="13" width="37" height="17" fill="#fff"/><rect x="21" y="18" width="6" height="12" fill="#E2582B"/><rect x="21.5" y="2.4" width="5" height="2.6" fill="#fff"/></svg>';
   }
 
+  function initLinePage() {
+    var add = document.getElementById("line-add");
+    if (!add) return;
+    var ch = C.channels || {}, id = ch.lineId || "", ua = navigator.userAgent;
+    if (ch.line) add.href = ch.line;
+    if (id) {
+      document.getElementById("line-id").textContent = id;
+      var app = /Android/i.test(ua)
+        ? "intent://ti/p/" + id + "#Intent;scheme=line;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=jp.naver.line.android;end"
+        : /iPhone|iPad|iPod/i.test(ua) ? "line://ti/p/" + id : "";
+      if (app) {
+        document.getElementById("line-app").href = app;
+        document.getElementById("line-app-item").hidden = false;
+      }
+    }
+    document.getElementById("line-id-copy").addEventListener("click", function () {
+      copyText(id).then(function (ok) { toast(ok ? { ja: "IDをコピーしました", en: "ID copied" } : { ja: "コピーできませんでした", en: "Could not copy" }); });
+    });
+    var ig = /instagram\.com\/([^\/?#]+)/.exec(ch.instagram || "");
+    if (ig) {
+      document.getElementById("line-dm-link").href = "https://ig.me/m/" + ig[1];
+      document.getElementById("line-dm").hidden = false;
+    }
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
+    initLinePage();
     renderTourPage();
     renderPlanLinks();
     renderPlans();
