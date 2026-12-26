@@ -31,7 +31,7 @@ window.BST_CONFIG = {
     lineId: "@012ezibz",
     whatsapp: "",
     facebook: "https://www.facebook.com/profile.php?id=61596800537711",
-    instagram: "https://www.instagram.com/bluesky.mongolia/"
+    instagram: "https://www.instagram.com/bluesky.mongolia.jp/"
   },
 
   included: {
